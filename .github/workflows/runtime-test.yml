@@ -137,6 +137,11 @@ jobs:
           if [ -n "$RESULT" ]; then cat "$RESULT" >> mlf.log; fi
           echo "=== behavior marker ==="
           grep 'MEMORYLEAKFIX_TEST_RESULT:' mlf.log || true
+          if grep -qi 'Mixin apply failed' mlf.log; then
+            echo "FAIL: a mixin failed to apply in game"
+            grep -i 'Mixin apply failed' mlf.log | head -5
+            exit 1
+          fi
           if [ "${{ matrix.control }}" != "negative" ] && ! grep -q 'MEMORYLEAKFIX_TEST_RESULT:' mlf.log; then
             if [ "${{ matrix.mc }}" = "26.4" ]; then
               echo "NOTE: mc-runtime-test has no 26.4 assets yet; launcher leg is provisional for this cell."
