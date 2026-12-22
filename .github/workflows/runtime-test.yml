@@ -32,6 +32,7 @@ jobs:
           - { variant: 26.4-forge,       mc: '26.4',    loader: forge,    mrt: forge,    java: '25', gradle: '9.7.1',  api: none,      mode: vanilla,   control: positive }
           - { variant: 26.4-neoforge,    mc: '26.4',    loader: neoforge, mrt: neoforge, java: '25', gradle: '9.2.1',  api: none,      mode: vanilla,   control: positive }
           - { variant: 1.12.2-forge,     mc: '1.12.2',  loader: forge,    mrt: server,   java: '8',  gradle: '4.10.3', api: none,      mode: vanilla,   control: positive }
+          - { variant: 1.8.9-forge,      mc: '1.8.9',   loader: forge,    mrt: server,   java: '8',  gradle: '2.7',    api: none,      mode: vanilla,   control: positive }
           # Negative controls: vanilla launch without the mod must NOT emit the marker.
           - { variant: 1.20.1-forge,     mc: '1.20.1',  loader: forge,    mrt: forge,    java: '17', gradle: '8.14.5', api: none,      mode: none,      control: negative }
           - { variant: 1.21.4-neoforge,  mc: '1.21.4',  loader: neoforge, mrt: neoforge, java: '21', gradle: '9.2.1',  api: none,      mode: none,      control: negative }
@@ -88,10 +89,10 @@ jobs:
           cp "${{ matrix.variant }}"/build/libs/memoryleakfix-${{ matrix.variant }}-1.0.0.jar run/mods/
           ls -la run/mods
       - name: Refresh apt index for mc-runtime-test GL packages
-        if: matrix.variant != '1.12.2-forge'
+        if: matrix.mrt != 'server'
         run: sudo apt-get update
       - name: Launch Minecraft ${{ matrix.mc }} (${{ matrix.loader }})
-        if: matrix.variant != '1.12.2-forge'
+        if: matrix.mrt != 'server'
         continue-on-error: ${{ matrix.mc == '26.4' }}
         uses: headlesshq/mc-runtime-test@5.0.0
         with:
@@ -102,14 +103,16 @@ jobs:
           java: ${{ matrix.java }}
           fabric-api: ${{ matrix.api }}
           headlessmc-command: '--jvm "-DMcRuntimeGameTest=false"'
-      - name: Boot Forge 1.12.2 server with the mod
-        if: matrix.variant == '1.12.2-forge'
+      - name: Boot Forge legacy server with the mod
+        if: matrix.variant == '1.12.2-forge' || matrix.variant == '1.8.9-forge'
         shell: bash
+        env:
+          FORGE_FULL: ${{ matrix.variant == '1.12.2-forge' && '1.12.2-14.23.5.2847' || '1.8.9-11.15.1.2318-1.8.9' }}
         run: |
           set -euo pipefail
           mkdir -p server && cd server
-          curl -fsSLO https://maven.minecraftforge.net/net/minecraftforge/forge/1.12.2-14.23.5.2847/forge-1.12.2-14.23.5.2847-installer.jar
-          java -jar forge-1.12.2-14.23.5.2847-installer.jar --installServer > install.log 2>&1 || { cat install.log; exit 1; }
+          curl -fsSLO "https://maven.minecraftforge.net/net/minecraftforge/forge/${FORGE_FULL}/forge-${FORGE_FULL}-installer.jar"
+          java -jar "forge-${FORGE_FULL}-installer.jar" --installServer > install.log 2>&1 || { cat install.log; exit 1; }
           echo "eula=true" > eula.txt
           echo "online-mode=false" > server.properties
           mkdir -p mods

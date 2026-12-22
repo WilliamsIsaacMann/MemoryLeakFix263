@@ -1,0 +1,33 @@
+// 1.8.9 Forge (legacy ForgeGradle 2.1 line - jcenter replaced by mavenCentral + forge maven).
+buildscript {
+    repositories {
+        maven { name = "forge"; url = "https://maven.minecraftforge.net" }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.1-SNAPSHOT'
+    }
+}
+apply plugin: 'net.minecraftforge.gradle.forge'
+
+version = project.mod_version
+group = project.maven_group
+archivesBaseName = "memoryleakfix-1.8.9-forge"
+
+minecraft {
+    version = "${project.minecraft_version}-${project.forge_version}-${project.minecraft_version}"
+    runDir = "run"
+    mappings = "stable_20"
+}
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "mcversion", project.minecraft_version
+    from(sourceSets.main.resources.srcDirs) {
+        include 'mcmod.info'
+        expand 'version': project.version, 'mcversion': project.minecraft_version
+    }
+    from(sourceSets.main.resources.srcDirs) {
+        exclude 'mcmod.info'
+    }
+}

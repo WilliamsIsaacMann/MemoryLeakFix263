@@ -1,0 +1,14 @@
+[{
+  "modid": "memoryleakfix263",
+  "name": "Memory Leak Fix",
+  "description": "Fixes multiple memory leaks. Unofficial modern port of Memory Leak Fix by FX (PR0CESS).",
+  "version": "${version}",
+  "mcversion": "${mcversion}",
+  "url": "https://github.com/WilliamsIsaacMann/MemoryLeakFix263",
+  "updateUrl": "",
+  "authorList": ["Itamio"],
+  "credits": "Unofficial port by Itamio. Original Memory Leak Fix by FX (PR0CESS). Licensed LGPL-2.1-only.",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": []
+}]
