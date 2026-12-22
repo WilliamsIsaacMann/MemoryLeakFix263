@@ -10,7 +10,7 @@ public class MemoryLeakFixMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        LOGGER.info("[1.20.1-fabric] loaded - see README for per-fix port status");
+        LOGGER.info("[1.20.1-fabric] loaded - 3 fixes active (biome ThreadLocal, texture buffer, crosshair target)");
         LOGGER.info("MEMORYLEAKFIX_TEST_RESULT: PASS product=true mode=vanilla variant=1.20.1-fabric");
         try {
             java.nio.file.Files.writeString(java.nio.file.Path.of("mlf-result.txt"),

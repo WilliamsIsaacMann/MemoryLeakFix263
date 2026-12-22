@@ -11,7 +11,7 @@ tests with an in-game behavior marker.
 | Variant | Loader | Java | Fix status |
 |---|---|---|---|
 | 1.20.1-forge | Forge 47.4.20 | 17 | **3 fixes ported** (real mixins) |
-| 1.20.1-fabric | Fabric 0.15.11 | 21 | Loadable; vanilla-absorbed / not applicable |
+| 1.20.1-fabric | Fabric 0.15.11 | 17 | **3 fixes ported** (same mixins as Forge) |
 | 1.21.1-fabric | Fabric 0.16.9 | 21 | Loadable; vanilla-absorbed / not applicable |
 | 1.21.1-forge | Forge 52.1.21 | 21 | Loadable; vanilla-absorbed / not applicable |
 | 1.21.1-neoforge | NeoForge 21.1.234 | 21 | Loadable; vanilla-absorbed / not applicable |
@@ -24,8 +24,12 @@ tests with an in-game behavior marker.
 | 26.3-fabric | Fabric 0.20.1 | 25 | Loadable; vanilla-absorbed / not applicable |
 | 26.3-forge | Forge 66.1.5 | 25 | Loadable; vanilla-absorbed / not applicable |
 | 26.3-neoforge | NeoForge 26.3.0.101 | 25 | Loadable; vanilla-absorbed / not applicable |
+| 26.4-fabric | Fabric 0.20.1 | 25 | Loadable; vanilla-absorbed / not applicable |
+| 26.4-forge | Forge 66.1.5 | 25 | Loadable; vanilla-absorbed / not applicable |
+| 26.4-neoforge | NeoForge 26.4.0.x | 25 | Loadable; vanilla-absorbed / not applicable |
+| 1.12.2-forge | Forge 14.23.5.2847 | 8 | Loadable; targets differ heavily on 1.12.2 |
 
-Only `1.20.1-forge` carries the original's working mixins. Every other
+Only `1.20.1-forge` and `1.20.1-fabric` carry the original's working mixins. Every other
 variant intentionally ships a small entrypoint that logs an honest
 status marker rather than dead mixins whose targets no longer exist.
 
