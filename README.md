@@ -28,6 +28,7 @@ tests with an in-game behavior marker.
 | 26.4-forge | Forge 66.1.5 | 25 | Loadable; vanilla-absorbed / not applicable |
 | 26.4-neoforge | NeoForge 26.4.0.x | 25 | Loadable; vanilla-absorbed / not applicable |
 | 1.12.2-forge | Forge 14.23.5.2847 | 8 | Loadable; targets differ heavily on 1.12.2 |
+| 1.8.9-forge | Forge 11.15.1.2318 | 8 | Loadable; targets differ heavily on 1.8.9 |
 
 Only `1.20.1-forge` and `1.20.1-fabric` carry the original's working mixins. Every other
 variant intentionally ships a small entrypoint that logs an honest
