@@ -181,7 +181,18 @@ code changes, bump the version everywhere: `gradle.properties` (`mod_version`),
   Review with a `downloadUrl`. Do not treat 1/19 as failure or re-upload;
   re-list after a short wait. Status `5` = Rejected (check
   `/_api/project-files/files/<id>/status-log`); `4` = Approved; `8` = Archived.
-- Scope note: the 19 old 1.0.0 files are still active/approved on CF, and the
-  project description rewrite removing the TextureUtil claim was NOT applied
-  (prepared in `CURSEFORGE_UPLOAD.md`; needs explicit user confirmation).
-  Archiving old 1.0.0 files was likewise not requested.
+- **Description rewrite applied 2027-01-01** via console API (cookie jar
+  exported again, then deleted): `GET /_api/projects/description/1793144`
+  returns capital `Description`; write with `PUT` JSON
+  `{description, descriptionType: 1}` and HTML. Removed the false TextureUtil
+  (MC-226729) fix claim, "18 variants", the stale "fixes ship on 1.20.1 /
+  others just load" text and the untested Sodium/Embeddium compatibility
+  claim; added verified 1.0.1 coverage for all 19 variants, removed-claims
+  note, README/GitHub links, and the real before/after evidence diagram.
+  Uploaded updated banner, fixes graphic and `mlf_before_after.png` with
+  `POST /_api/projects/1793144/upload-image` (multipart field `file`,
+  returns a bare hosted URL) and embedded the returned media.forgecdn.net
+  URLs. Do not re-add claims the verifier does not prove; there are no FPS
+  measurements (verifier logs cache-instance/crosshair counts only).
+- Still open: the 19 old 1.0.0 files remain active/approved on CF; archiving
+  them was not requested.

@@ -66,22 +66,36 @@ Per-variant gameVersions recipe:
 - 26.4-forge: `[17552, 7498, 14454, 9638, 9639]`
 - 26.4-neoforge: `[17552, 10150, 14454, 9638, 9639]`
 
-## Prepared description update (not applied — ask user first)
-Remove the TextureUtil / MC-226729 claim and the blanket "vanilla-absorbed"
-wording. Suggested description body:
+## Description update (applied 2027-01-01)
 
-> Unofficial modern port of Memory Leak Fix by FX (PR0CESS). Fixes two real
-> leaks, verified at runtime in GitHub Actions for all 19 version + loader
-> variants (1.8.9 → 26.4, Forge / Fabric / NeoForge):
-> **Biome temperature cache** (1.20.1–26.4): one shared ThreadLocal instead of
-> one cache per Biome instance.
-> **Crosshair target pinning** (all variants): stale crosshair entity/block
-> picks are cleared every tick so entities are not pinned.
-> Every build is launched in a headless client (title screen → singleplayer
-> world) and the fixes are checked in-game; before/after statistics come from
-> those real runs. TextureUtil, TagKey interner and entity memories were
-> removed from the claim list because vanilla already fixes them. Client-side
-> fixes; silent (no chat messages); LGPL-2.1-only.
+CurseForge project description was rewritten via the authors console `_api`
+(`GET` / `_api/projects/description/1793144` returns capital `Description`;
+`PUT /_api/projects/description/1793144` with JSON `{description, descriptionType: 1}`
+and HTML). The old description falsely claimed TextureUtil (MC-226729), said
+"18 variants", claimed fixes shipped only on 1.20.1 and was "loadable and log
+their status" on other variants, and asserted untested Sodium/Embeddium
+compatibility. New description covers:
+
+- two verified fixes: biome temperature cache (1.20.1–26.4) and crosshair
+  target pinning (all 19 variants), with the TextureUtil/TagKey/entity-memory
+  claims explicitly listed as removed;
+- runtime-verified 1.0.1 claim for all 19 variants and `README` link;
+- before/after evidence diagram with real CI-run numbers (1.20.1-forge
+  64→1 caches and 0→1240 clears; 26.3-forge 67→1 and 0→239; 26.4 fixed
+  runs 304/269/277 clears; 1.8.9-forge 55 clears; negative controls);
+- all 9 MC versions / 19 variants, silent client+server note, GitHub source
+  link, and use-the-1.0.1-files note.
+
+Images were uploaded with `POST /_api/projects/1793144/upload-image`
+(multipart field `file`), which returns the hosted `media.forgecdn.net` URL:
+
+- banner: https://media.forgecdn.net/attachments/description/1793144/description_3eac67da-5804-4f2d-a878-4c4b6703f34f.png
+- fixes graphic: https://media.forgecdn.net/attachments/description/1793144/description_3c9b8d19-537d-42e3-a5f0-1d211a92e4b3.png
+- before/after evidence diagram: https://media.forgecdn.net/attachments/description/1793144/description_c486bb29-76b8-417a-ac00-f61d12f87661.png
+
+No FPS numbers were invented or claimed: the verifier measures biome cache
+instances and crosshair clears/stale targets, not FPS, so the evidence diagram
+uses only those measured values.
 
 ## Rule
 Upload ONLY jars named `memoryleakfix-<variant>-1.0.1.jar` whose matching
@@ -122,5 +136,5 @@ download URLs live.
 | 26.4-neoforge | 10794290 | Memory Leak Fix — Itamio Modern Port 1.0.1 (neoforge 26.4) |
 
 Results with sha256/sizes/metadata: `../cf-memoryleakfix-upload-1.0.1-results.json`.
-Not done (needs user confirmation): description rewrite above, archiving the
-old active 1.0.0 files.
+Description rewrite was applied 2027-01-01 (see above). Not done (needs user
+confirmation): archiving the old active 1.0.0 files.
