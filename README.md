@@ -41,24 +41,28 @@ Removed claims (vanilla already fixes these or the old targets were dead):
 
 ![Before and after — measured in-game](.github/assets/mlf_before_after.png)
 
-All numbers are copied from GitHub Actions artifacts for run
-[`53114768632`](https://github.com/WilliamsIsaacMann/MemoryLeakFix263/actions/runs/53114768632)
-— none are synthetic. "Before" is the same 1.0.1 jar with
-`-Dmemoryleakfix.baseline=true` (pre-fix vanilla behaviour, measured by the
-same verifier); "After" is the normal jar. 1.8.9-forge failed that run during
-compilation (a 1.8.9 Forge event API difference) and was fixed in the
-following commit; the final CI run covers all 19 variants.
+All numbers are copied from GitHub Actions artifacts for the final green run
+[`53116890923`](https://github.com/WilliamsIsaacMann/MemoryLeakFix263/actions/runs/53116890923)
+(19/19 positive launcher legs, 3 negative controls, 2 baseline legs) — none are
+synthetic. "Before" is the same 1.0.1 jar with `-Dmemoryleakfix.baseline=true`
+(pre-fix vanilla behaviour, measured by the same verifier); "After" is the
+normal jar. Baseline legs exist for 1.20.1-forge and 26.3-forge; the 26.4 legs
+are fixed-run measurements (no 26.4 baseline leg is run yet, so no 26.4
+before-count is claimed).
 
-What the 1.20.1-forge baseline → fixed comparison shows:
+What the same-run comparisons show:
 
-- Biome caches: **64 → 1** distinct ThreadLocal instances across the same
-  64 registered biomes.
-- Crosshair target: **0 clears, 11 stale frames** in baseline → **1627 clears,
-  all 11 stale targets dropped** with the fix.
+- 1.20.1-forge baseline → fixed: **64 → 1** distinct ThreadLocal cache
+  instances across the same 64 registered biomes; **0 clears over 15 stale
+  frames → 1240 clears, 12 stale targets dropped**.
 - Both runs reached the title screen, created/joined a singleplayer world,
   logged `Successfully finished.`, and had no crash or mixin failure.
-- 26.3-forge: biome caches 67 → 1, clears 0 → 280 (baseline 9 stale frames).
-- 26.4: biome caches 68 → 1; clears 284 (Forge), 226 (Fabric), 219 (NeoForge).
+- 26.3-forge baseline → fixed: biome caches **67 → 1**; crosshair clears
+  **0 → 239** (baseline saw 8 stale frames; the fix dropped 10 stale targets).
+- 26.4 fixed legs: 68 biomes share **1** cache; crosshair clears 304 (Forge),
+  269 (Fabric), 277 (NeoForge).
+- 1.8.9-forge legacy: `crosshair_clear` PASS (55 clears) plus title screen and
+  world join in the same run.
 - Mod-not-installed controls (1.20.1 Forge, 1.21.4 NeoForge, 26.3 Fabric):
   world joined normally with zero mod markers.
 

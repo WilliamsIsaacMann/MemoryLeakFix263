@@ -28,7 +28,10 @@ silent (never sends chat messages) and credits "Itamio, FX (PR0CESS)".
   singleplayer world join → clean exit → in-game fix checks), 3 negative
   controls without the mod, 2 baseline benchmark legs.
 - `.github/assets/` — README/CurseForge graphics
-  (`mlf_before_after.png` is generated only from real CI numbers).
+  (`mlf_before_after.png` is generated only from real CI artifacts; current
+  numbers are from final green run 53116890923. Baseline legs exist only for
+  1.20.1-forge and 26.3-forge — do not present an inferred 26.4 before-count
+  as measured; 26.4 legs report fixed-run values only).
 - `README.md` public docs; `CURSEFORGE_UPLOAD.md` publish metadata/rules.
 
 ## Versioning
