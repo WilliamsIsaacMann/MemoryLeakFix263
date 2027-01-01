@@ -22,7 +22,7 @@ public final class MemoryLeakFixClientHandler {
 
     @SubscribeEvent
     public void onGuiOpen(GuiOpenEvent event) {
-        if (event.getGui() instanceof GuiMainMenu) {
+        if (event.gui instanceof GuiMainMenu) {
             MemoryLeakFixVerifier.onTitleScreen();
         }
     }
