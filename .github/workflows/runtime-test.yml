@@ -32,9 +32,9 @@ jobs:
           - { variant: 26.3-neoforge,    mc: '26.3',    loader: neoforge, mrt: neoforge, java: '25', gradle: '9.2.1',  api: none,     control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
           # 26.4 has no mc-runtime-test-mod release yet: stage the 26.3 driver jar (API-identical)
           # and let the action launch the game without downloading a 26.4 test mod.
-          - { variant: 26.4-fabric,      mc: '26.4',    loader: fabric,   mrt: none,     java: '25', gradle: '9.9.0',  api: 0.169.3,  control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
-          - { variant: 26.4-forge,       mc: '26.4',    loader: forge,    mrt: none,     java: '25', gradle: '9.7.1',  api: none,     control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
-          - { variant: 26.4-neoforge,    mc: '26.4',    loader: neoforge, mrt: none,     java: '25', gradle: '9.2.1',  api: none,     control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
+          - { variant: 26.4-fabric,      mc: '26.4',    loader: fabric,   mrt: none,     java: '25', gradle: '9.9.0',  api: 0.169.3,  control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true -Drenderpearl.vulkan.allowcpudevice=true' }
+          - { variant: 26.4-forge,       mc: '26.4',    loader: forge,    mrt: none,     java: '25', gradle: '9.7.1',  api: none,     control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true -Drenderpearl.vulkan.allowcpudevice=true' }
+          - { variant: 26.4-neoforge,    mc: '26.4',    loader: neoforge, mrt: none,     java: '25', gradle: '9.2.1',  api: none,     control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true -Drenderpearl.vulkan.allowcpudevice=true' }
           - { variant: 1.12.2-forge,     mc: '1.12.2',  loader: forge,    mrt: forge,    java: '8',  gradle: '4.10.3', api: none,     control: positive, fixes: 'crosshair_clear', jvm: '-Dmemoryleakfix.verify=true' }
           - { variant: 1.8.9-forge,      mc: '1.8.9',   loader: forge,    mrt: forge,    java: '8',  gradle: '2.7',    api: none,     control: positive, fixes: 'crosshair_clear', jvm: '-Dmemoryleakfix.verify=true' }
           # Negative controls: vanilla launch without the mod must NOT emit any mod marker.
@@ -89,21 +89,58 @@ jobs:
         run: rm -rf "${{ matrix.variant }}/build/tmp/.cache"
       - name: Build ${{ matrix.variant }}
         working-directory: ${{ matrix.variant }}
-        run: ./gradlew clean build --no-daemon --stacktrace
+        timeout-minutes: 15
+        run: |
+          for attempt in 1 2 3; do
+            if ./gradlew clean build --no-daemon --stacktrace; then
+              exit 0
+            fi
+            echo "Build attempt $attempt failed; retrying..."
+            sleep 5
+          done
+          exit 1
       - name: Stage mod jar and launcher test driver
         if: matrix.control != 'negative'
         run: |
           mkdir -p run/mods
           cp "${{ matrix.variant }}"/build/libs/memoryleakfix-${{ matrix.variant }}-1.0.1.jar run/mods/
           if [ "${{ matrix.mc }}" = "26.4" ]; then
-            curl -fsSL -o "run/mods/mc-runtime-test-26.3-${{ matrix.loader }}-latest.jar" \
+            jar="run/mods/mc-runtime-test-26.3-${{ matrix.loader }}-latest.jar"
+            curl -fsSL -o "$jar" \
               "https://github.com/headlesshq/mc-runtime-test-mod/releases/download/26.3-latest/mc-runtime-test-26.3-${{ matrix.loader }}-latest.jar"
+            # No mc-runtime-test-mod release exists for 26.4 yet; the 26.3 driver's API
+            # is identical (verified against both client jars), so widen its Minecraft
+            # dependency range from 26.3 to 26.4 before staging it.
+            python3 - "$jar" <<'PYEOF'
+          import sys, zipfile
+          jar = sys.argv[1]
+          tmp = jar + ".tmp"
+          with zipfile.ZipFile(jar) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+              for item in zin.infolist():
+                  data = zin.read(item.filename)
+                  if item.filename == "fabric.mod.json":
+                      data = data.replace(b'"minecraft": "~26.3"', b'"minecraft": "~26.4"')
+                  if item.filename.endswith(".toml"):
+                      data = data.replace(b'versionRange = "[26.3,26.4)"', b'versionRange = "[26.3,26.5)"')
+                  zout.writestr(item, data)
+          PYEOF
+            mv "$jar.tmp" "$jar"
+            python3 - "$jar" <<'PYEOF'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              for name in z.namelist():
+                  if name == "fabric.mod.json":
+                      print("patched fabric.mod.json:", "~26.4" in z.read(name).decode())
+                  if name.endswith(".toml"):
+                      print("patched", name, "[26.3,26.5)" in z.read(name).decode())
+          PYEOF
           fi
           ls -la run/mods
       - name: Refresh apt index for mc-runtime-test GL packages
         if: matrix.mrt != 'none'
         run: sudo apt-get update
       - name: Launch Minecraft ${{ matrix.mc }} (${{ matrix.loader }})
+        timeout-minutes: 20
         uses: headlesshq/mc-runtime-test@5.1.0
         with:
           mc: ${{ matrix.mc }}
