@@ -66,7 +66,7 @@ Per-variant gameVersions recipe:
 - 26.4-forge: `[17552, 7498, 14454, 9638, 9639]`
 - 26.4-neoforge: `[17552, 10150, 14454, 9638, 9639]`
 
-## Description update (applied 2027-01-01)
+## Description update (applied 2027-01-01, numbers-only revision)
 
 CurseForge project description was rewritten via the authors console `_api`
 (`GET` / `_api/projects/description/1793144` returns capital `Description`;
@@ -76,26 +76,32 @@ and HTML). The old description falsely claimed TextureUtil (MC-226729), said
 their status" on other variants, and asserted untested Sodium/Embeddium
 compatibility. New description covers:
 
-- two verified fixes: biome temperature cache (1.20.1–26.4) and crosshair
-  target pinning (all 19 variants), with the TextureUtil/TagKey/entity-memory
-  claims explicitly listed as removed;
-- runtime-verified 1.0.1 claim for all 19 variants and `README` link;
-- before/after evidence diagram with real CI-run numbers (1.20.1-forge
-  64→1 caches and 0→1240 clears; 26.3-forge 67→1 and 0→239; 26.4 fixed
-  runs 304/269/277 clears; 1.8.9-forge 55 clears; negative controls);
+- two fixes: biome temperature cache (1.20.1–26.4) and crosshair target
+  pinning (all 19 variants), with the TextureUtil/TagKey/entity-memory claims
+  explicitly listed as not claimed (vanilla fixes them / old targets dead);
+- `Before / after` section with only measured number bullets: 1.20.1-forge
+  caches 64→1 and clears 0→1240 (12 stale dropped); 26.3-forge 67→1 and 0→239
+  (10 stale dropped); 26.4 68 biomes / 1 cache and clears 304 Forge / 269
+  Fabric / 277 NeoForge; 1.8.9-forge 55 clears;
 - all 9 MC versions / 19 variants, silent client+server note, GitHub source
   link, and use-the-1.0.1-files note.
+
+**User style rule (2027-01-01):** the public project description and its
+graphics should show only before/after numbers. Do NOT include verification
+procedure prose (no "title screen reached", "singleplayer world created &
+joined", "clean exit", "headless client", negative-control or launcher-leg
+counts). The `What it fixes` and `Before / after` PNGs were regenerated
+without those lines too.
 
 Images were uploaded with `POST /_api/projects/1793144/upload-image`
 (multipart field `file`), which returns the hosted `media.forgecdn.net` URL:
 
 - banner: https://media.forgecdn.net/attachments/description/1793144/description_3eac67da-5804-4f2d-a878-4c4b6703f34f.png
-- fixes graphic: https://media.forgecdn.net/attachments/description/1793144/description_3c9b8d19-537d-42e3-a5f0-1d211a92e4b3.png
-- before/after evidence diagram: https://media.forgecdn.net/attachments/description/1793144/description_c486bb29-76b8-417a-ac00-f61d12f87661.png
+- fixes graphic (no "verified in-game" row): https://media.forgecdn.net/attachments/description/1793144/description_1cf6218a-9053-491b-b819-9a8dbddcb945.png
+- before/after stats diagram (numbers only): https://media.forgecdn.net/attachments/description/1793144/description_7572903f-fa62-42ca-be24-2fcd501d9c34.png
 
-No FPS numbers were invented or claimed: the verifier measures biome cache
-instances and crosshair clears/stale targets, not FPS, so the evidence diagram
-uses only those measured values.
+No FPS numbers were invented or claimed: the measured values are biome cache
+instances and crosshair clears/stale targets.
 
 ## Rule
 Upload ONLY jars named `memoryleakfix-<variant>-1.0.1.jar` whose matching

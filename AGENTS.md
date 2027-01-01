@@ -188,11 +188,23 @@ code changes, bump the version everywhere: `gradle.properties` (`mod_version`),
   (MC-226729) fix claim, "18 variants", the stale "fixes ship on 1.20.1 /
   others just load" text and the untested Sodium/Embeddium compatibility
   claim; added verified 1.0.1 coverage for all 19 variants, removed-claims
-  note, README/GitHub links, and the real before/after evidence diagram.
-  Uploaded updated banner, fixes graphic and `mlf_before_after.png` with
-  `POST /_api/projects/1793144/upload-image` (multipart field `file`,
-  returns a bare hosted URL) and embedded the returned media.forgecdn.net
-  URLs. Do not re-add claims the verifier does not prove; there are no FPS
-  measurements (verifier logs cache-instance/crosshair counts only).
+  note, README/GitHub links.
+- **Numbers-only rule (user, 2027-01-01):** public description/graphics must
+  show only the before/after stats. Do NOT put verification-procedure prose
+  in the CF description or images — no "title screen reached", "singleplayer
+  world created & joined", "clean exit", "headless client", negative-control
+  or launcher-leg counts. Those lines were removed from the description, the
+  `mlf_fixes.png` graphic (dropped the "Verified inside the game" row) and
+  the regenerated `mlf_before_after.png` (numbers-only cards; other stats:
+  26.3 Forge 67→1/0→239, 26.4 68/1 and 304/269/277 clears, 1.8.9 Forge 55
+  clears). The current description bullets and images contain only numbers.
+- Images uploaded with `POST /_api/projects/1793144/upload-image` (multipart
+  field `file`, returns a bare hosted URL), embedded as media.forgecdn.net
+  URLs: banner `description_3eac67da-...png`; numbers-only fixes graphic
+  `description_1cf6218a-...png`; numbers-only before/after stats
+  `description_7572903f-...png` (the earlier fixes/evidence images were
+  replaced and are no longer referenced). Do not re-add claims the verifier
+  does not prove; there are no FPS measurements (verifier logs
+  cache-instance/crosshair counts only).
 - Still open: the 19 old 1.0.0 files remain active/approved on CF; archiving
   them was not requested.
