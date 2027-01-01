@@ -90,3 +90,37 @@ upload probe or test jars. After upload, verify the file appears on the
 authors files page with the correct display name, game version, loader, and
 status. Do not edit the project description or upload anything without the
 user's explicit confirmation.
+
+## 1.0.1 publication record (2027-01-01)
+
+Uploaded all 19 product jars from green CI run `53121834609` (head `4edc6c3`)
+to project 1793144 via the legacy token endpoint. All returned HTTP 200 and
+were verified through the authors console `_api` (cookie jar deleted after):
+fileName/displayName/tags/releaseType match, status `3` Under Review with
+download URLs live.
+
+| Variant | File ID | Display name |
+|---|---:|---|
+| 1.8.9-forge | 10794264 | Memory Leak Fix — Itamio Modern Port 1.0.1 (forge 1.8.9) |
+| 1.12.2-forge | 10794267 | Memory Leak Fix — Itamio Modern Port 1.0.1 (forge 1.12.2) |
+| 1.20.1-fabric | 10794269 | Memory Leak Fix — Itamio Modern Port 1.0.1 (fabric 1.20.1) |
+| 1.20.1-forge | 10794270 | Memory Leak Fix — Itamio Modern Port 1.0.1 (forge 1.20.1) |
+| 1.21.1-fabric | 10794271 | Memory Leak Fix — Itamio Modern Port 1.0.1 (fabric 1.21.1) |
+| 1.21.1-forge | 10794272 | Memory Leak Fix — Itamio Modern Port 1.0.1 (forge 1.21.1) |
+| 1.21.1-neoforge | 10794273 | Memory Leak Fix — Itamio Modern Port 1.0.1 (neoforge 1.21.1) |
+| 1.21.4-fabric | 10794274 | Memory Leak Fix — Itamio Modern Port 1.0.1 (fabric 1.21.4) |
+| 1.21.4-neoforge | 10794276 | Memory Leak Fix — Itamio Modern Port 1.0.1 (neoforge 1.21.4) |
+| 1.21.8-fabric | 10794277 | Memory Leak Fix — Itamio Modern Port 1.0.1 (fabric 1.21.8) |
+| 1.21.8-neoforge | 10794278 | Memory Leak Fix — Itamio Modern Port 1.0.1 (neoforge 1.21.8) |
+| 1.21.11-fabric | 10794279 | Memory Leak Fix — Itamio Modern Port 1.0.1 (fabric 1.21.11) |
+| 1.21.11-neoforge | 10794281 | Memory Leak Fix — Itamio Modern Port 1.0.1 (neoforge 1.21.11) |
+| 26.3-fabric | 10794282 | Memory Leak Fix — Itamio Modern Port 1.0.1 (fabric 26.3) |
+| 26.3-forge | 10794283 | Memory Leak Fix — Itamio Modern Port 1.0.1 (forge 26.3) |
+| 26.3-neoforge | 10794284 | Memory Leak Fix — Itamio Modern Port 1.0.1 (neoforge 26.3) |
+| 26.4-fabric | 10794286 | Memory Leak Fix — Itamio Modern Port 1.0.1 (fabric 26.4) |
+| 26.4-forge | 10794289 | Memory Leak Fix — Itamio Modern Port 1.0.1 (forge 26.4) |
+| 26.4-neoforge | 10794290 | Memory Leak Fix — Itamio Modern Port 1.0.1 (neoforge 26.4) |
+
+Results with sha256/sizes/metadata: `../cf-memoryleakfix-upload-1.0.1-results.json`.
+Not done (needs user confirmation): description rewrite above, archiving the
+old active 1.0.0 files.

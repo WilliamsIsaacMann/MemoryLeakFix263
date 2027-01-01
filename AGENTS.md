@@ -148,3 +148,40 @@ code changes, bump the version everywhere: `gradle.properties` (`mod_version`),
   (header `x-api-key`); legacy upload token at
   `~/.config/curseforge/legacy_api_token`. Ask the user before any upload or
   description edit. Jar names: `memoryleakfix-<variant>-1.0.1.jar`.
+
+## CurseForge publishing (1.0.1 uploaded 2027-01-01)
+
+- **1.0.1 is live (Under Review) on project 1793144**: 19/19 files uploaded
+  from green build run `53121834609` (commit `4edc6c3`); file IDs
+  `10794264–10794290` (full IDs/names/sha256 in
+  `../cf-memoryleakfix-upload-1.0.1-results.json`). All 19 were verified via
+  the authors console `_api`: fileName/displayName match, all 5 game-version
+  tags present (MC + loader + Java + Client 9638 + Server 9639), release type,
+  status `3` Under Review, download URLs live.
+- **Legacy token uploads files; cookie jar verifies/edits console** (per
+  `../README-CURSEFORGE-API.md` / `../CURSEFORGE-UPLOAD-FAST-PATH.md`):
+  `POST https://minecraft.curseforge.com/api/projects/1793144/upload-file`,
+  header `X-Api-Token`, multipart **string field** `metadata=<json>` + `file=@jar`.
+  Export the authors session with userbrowser `cookie_export` (Sun March 8
+  profile, `https://authors.curseforge.com`, confirm popup, 0600 temp file),
+  use `curl -b <jar> https://authors.curseforge.com/_api/project-files?...`
+  with `filter={"projectId":1793144}` to list/verify, then delete the jar.
+  Never print/store cookies or tokens.
+- Upload metadata shape that produced correct tags (same as CreateTNT):
+  `gameVersions: [MC, loader, Java, 9638, 9639]`,
+  `gameVersionNames: ["Client", "Server", <Fabric|Forge|NeoForge>]`,
+  `releaseType: "release"`, `isMarkedForManualRelease: false`, `changelogType: "markdown"`.
+  Do not mix with the Sethome-style `[MC, Java]` + names-only convention.
+- **Artifact trap**: `gh run download 53121834609` for `build-1.8.9-forge`
+  contains both `memoryleakfix-1.8.9-forge-1.0.1.jar` and
+  `memoryleakfix-1.8.9-forge-1.0.1-sources.jar` — upload ONLY the product jar
+  (exact filename `memoryleakfix-<variant>-1.0.1.jar`; check 19 distinct sha256).
+- Immediately after upload the console API may report transient statuses `1`
+  (18 files) and `19` (1.8.9-forge); within ~30s they settle to `3` Under
+  Review with a `downloadUrl`. Do not treat 1/19 as failure or re-upload;
+  re-list after a short wait. Status `5` = Rejected (check
+  `/_api/project-files/files/<id>/status-log`); `4` = Approved; `8` = Archived.
+- Scope note: the 19 old 1.0.0 files are still active/approved on CF, and the
+  project description rewrite removing the TextureUtil claim was NOT applied
+  (prepared in `CURSEFORGE_UPLOAD.md`; needs explicit user confirmation).
+  Archiving old 1.0.0 files was likewise not requested.
