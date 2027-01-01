@@ -115,13 +115,19 @@ public final class MemoryLeakFixVerifier {
         boolean crosshairPass = clears > 0 && staleClears > 0;
 
         if (baseline) {
+            boolean biomeLeak = cacheFields > 0 && biomes > 1 && distinct > 1;
+            boolean crosshairLeak = staleFrames > 0;
+            if (cacheFields == 0 || biomes <= 1) {
+                emit("MEMORYLEAKFIX_VERIFY_ERROR: baseline biome probe found fields=" + cacheFields
+                        + " biomes=" + biomes);
+            }
             emit("MEMORYLEAKFIX_BENCHMARK: baseline=true variant=" + MemoryLeakFixShared.VARIANT
                     + " title_screen=" + titleSeen + " world_joined=" + worldLogged);
             emit("MEMORYLEAKFIX_BENCHMARK: baseline=true variant=" + MemoryLeakFixShared.VARIANT
-                    + " biome_threadlocal=" + (biomePass ? "NOT_REPRODUCED" : "LEAK")
+                    + " biome_threadlocal=" + (biomeLeak ? "LEAK" : "NOT_REPRODUCED")
                     + " biomes=" + biomes + " distinct_caches=" + distinct + " tempcache_fields=" + cacheFields);
             emit("MEMORYLEAKFIX_BENCHMARK: baseline=true variant=" + MemoryLeakFixShared.VARIANT
-                    + " crosshair_clear=" + (crosshairPass ? "NOT_REPRODUCED" : "LEAK")
+                    + " crosshair_clear=" + (crosshairLeak ? "LEAK" : "NOT_REPRODUCED")
                     + " clears=" + clears + " stale_seen_frames=" + staleFrames);
             return;
         }

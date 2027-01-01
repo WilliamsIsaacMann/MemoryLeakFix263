@@ -77,10 +77,10 @@ jobs:
         run: rm -rf "${{ matrix.variant }}/build/tmp/.cache"
       - name: Build ${{ matrix.variant }}
         working-directory: ${{ matrix.variant }}
-        timeout-minutes: 15
+        timeout-minutes: 30
         run: |
           for attempt in 1 2 3; do
-            if ./gradlew clean build --no-daemon --stacktrace; then
+            if timeout 8m ./gradlew clean build --no-daemon --stacktrace; then
               exit 0
             fi
             echo "Build attempt $attempt failed; retrying..."

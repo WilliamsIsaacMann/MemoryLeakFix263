@@ -29,7 +29,7 @@ silent (never sends chat messages) and credits "Itamio, FX (PR0CESS)".
   controls without the mod, 2 baseline benchmark legs.
 - `.github/assets/` — README/CurseForge graphics
   (`mlf_before_after.png` is generated only from real CI artifacts; current
-  numbers are from final green run 53116890923. Baseline legs exist only for
+  numbers are from run 53116890923. Baseline legs exist only for
   1.20.1-forge and 26.3-forge — do not present an inferred 26.4 before-count
   as measured; 26.4 legs report fixed-run values only).
 - `README.md` public docs; `CURSEFORGE_UPLOAD.md` publish metadata/rules.
@@ -66,8 +66,15 @@ code changes, bump the version everywhere: `gradle.properties` (`mod_version`),
 - `MemoryLeakFixShared` holds counters/baseline/verify flags (no client
   imports). `MemoryLeakFixVerifier` is dormant unless `-Dmemoryleakfix.verify=true`;
   `-Dmemoryleakfix.baseline=true` keeps pre-fix behavior and logs
-  `MEMORYLEAKFIX_BENCHMARK:` LEAK lines instead of PASS markers. Never add
+  `MEMORYLEAKFIX_BENCHMARK:` LEAK lines instead of PASS markers. Baseline verdicts
+  require evidence: biome `LEAK` only when fields were found and
+  `distinct_caches > 1`; crosshair `LEAK` only when `stale_seen_frames > 0`;
+  probe failures emit `MEMORYLEAKFIX_VERIFY_ERROR` and fail CI. Never add
   unconditional PASS markers or fake stats; all evidence numbers come from CI.
+- Legacy clear point is intentional: Forge 1.8.9/1.12.2 fire
+  `onRenderTickStart` immediately before `GameRenderer.updateCameraAndRender`,
+  which calls `getMouseOver` before rendering, so clearing on RenderTick START
+  does not blank the block highlight or break clicks (verified in Forge patches).
 
 ## Loader/toolchain gotchas
 
@@ -99,8 +106,17 @@ code changes, bump the version everywhere: `gradle.properties` (`mod_version`),
   llvmpipe Vulkan and OpenGL fails with "Couldn't find matching GLX visual").
   Remove the staging patch once an official 26.4 driver exists.
 - CI network is flaky (Mojang piston-meta timeouts, SpongePowered 522): both
-  workflows retry builds 3×; runtime launch steps have a 20-minute timeout.
-  Jobs are heavy (each builds its variant); allow ~15–25 minutes per run.
+  workflows retry builds 3× with `timeout 8m` per attempt inside a 30-minute
+  step (do not shrink the step timeout below the retry budget); runtime launch
+  steps have a 20-minute timeout. Jobs are heavy (each builds its variant);
+  allow ~15–25 minutes per run.
+- 26.4 staged 26.3 mc-runtime-test driver jars are pinned by sha256 for
+  `26.3-latest` fabric/forge/neoforge assets and the patch script fails hard if
+  the metadata range replacement does not match. Update pins only when
+  intentionally changing the driver (or remove staging once a 26.4 release
+  exists).
+- Baseline legs exist only for 1.20.1-forge and 26.3-forge; never present an
+  inferred 26.4 before-count as measured (26.4 legs report fixed-run values).
 
 ## CI assertions (`runtime-test.yml`)
 

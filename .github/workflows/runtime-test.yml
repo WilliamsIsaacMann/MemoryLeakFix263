@@ -89,10 +89,10 @@ jobs:
         run: rm -rf "${{ matrix.variant }}/build/tmp/.cache"
       - name: Build ${{ matrix.variant }}
         working-directory: ${{ matrix.variant }}
-        timeout-minutes: 15
+        timeout-minutes: 30
         run: |
           for attempt in 1 2 3; do
-            if ./gradlew clean build --no-daemon --stacktrace; then
+            if timeout 8m ./gradlew clean build --no-daemon --stacktrace; then
               exit 0
             fi
             echo "Build attempt $attempt failed; retrying..."
@@ -108,31 +108,43 @@ jobs:
             jar="run/mods/mc-runtime-test-26.3-${{ matrix.loader }}-latest.jar"
             curl -fsSL -o "$jar" \
               "https://github.com/headlesshq/mc-runtime-test-mod/releases/download/26.3-latest/mc-runtime-test-26.3-${{ matrix.loader }}-latest.jar"
-            # No mc-runtime-test-mod release exists for 26.4 yet; the 26.3 driver's API
-            # is identical (verified against both client jars), so widen its Minecraft
-            # dependency range from 26.3 to 26.4 before staging it.
+            # No mc-runtime-test-mod release exists for 26.4 yet; pin the 26.3
+            # driver asset (sha256) and widen only its Minecraft dependency range.
+            case "${{ matrix.loader }}" in
+              fabric) expected="9e3bce4e29edb44dfc7494062ed917ae7d33779a78f275d9896348b6da3d973d" ;;
+              forge) expected="578423466fafc6c50f39d9bac9903a609b10d32904f54f595b1c5b8762b5f8de" ;;
+              neoforge) expected="043ce7c37f849588eb2139580da91053171b17ae20629358c9a10322097d677b" ;;
+              *) echo "FAIL: unexpected loader ${{ matrix.loader }}"; exit 1 ;;
+            esac
+            echo "$expected  $jar" | sha256sum -c -
             python3 - "$jar" <<'PYEOF'
-          import sys, zipfile
+          import os, sys, zipfile
           jar = sys.argv[1]
           tmp = jar + ".tmp"
+          changed = 0
           with zipfile.ZipFile(jar) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
               for item in zin.infolist():
                   data = zin.read(item.filename)
+                  new = data
                   if item.filename == "fabric.mod.json":
-                      data = data.replace(b'"minecraft": "~26.3"', b'"minecraft": "~26.4"')
+                      new = data.replace(b'"minecraft": "~26.3"', b'"minecraft": "~26.4"')
+                      if new == data:
+                          raise SystemExit("fabric.mod.json range patch did not match")
                   if item.filename.endswith(".toml"):
-                      data = data.replace(b'versionRange = "[26.3,26.4)"', b'versionRange = "[26.3,26.5)"')
-                  zout.writestr(item, data)
-          PYEOF
-            mv "$jar.tmp" "$jar"
-            python3 - "$jar" <<'PYEOF'
-          import sys, zipfile
-          with zipfile.ZipFile(sys.argv[1]) as z:
-              for name in z.namelist():
-                  if name == "fabric.mod.json":
-                      print("patched fabric.mod.json:", "~26.4" in z.read(name).decode())
-                  if name.endswith(".toml"):
-                      print("patched", name, "[26.3,26.5)" in z.read(name).decode())
+                      new = data.replace(b'versionRange = "[26.3,26.4)"', b'versionRange = "[26.3,26.5)"')
+                      if new == data:
+                          raise SystemExit(item.filename + " range patch did not match")
+                  if new != data:
+                      changed += 1
+                  zout.writestr(item, new)
+          if changed == 0:
+              raise SystemExit("no metadata patched in " + jar)
+          with zipfile.ZipFile(tmp) as z:
+              blob = b"".join(z.read(n) for n in z.namelist() if n == "fabric.mod.json" or n.endswith(".toml"))
+          if b"~26.3" in blob or b"[26.3,26.4)" in blob:
+              raise SystemExit("staged driver still has old 26.3 range")
+          os.replace(tmp, jar)
+          print("patched staged driver jar entries:", changed)
           PYEOF
           fi
           ls -la run/mods
@@ -180,6 +192,11 @@ jobs:
             echo "FAIL: launcher test never completed the singleplayer world run"
             exit 1
           fi
+          if grep -q 'MEMORYLEAKFIX_VERIFY_ERROR' mlf.log; then
+            echo "FAIL: in-game verifier reported a probe error"
+            grep 'MEMORYLEAKFIX_VERIFY_ERROR' mlf.log | head -10
+            exit 1
+          fi
           if [ "$CONTROL" = "negative" ]; then
             if grep -q 'MEMORYLEAKFIX_' mlf.log; then
               echo "FAIL: mod marker present in negative control"
@@ -194,7 +211,7 @@ jobs:
             grep -q "MEMORYLEAKFIX_BENCHMARK: baseline=true variant=$VARIANT world_joined=true" mlf.log
             grep -q "MEMORYLEAKFIX_BENCHMARK: baseline=true variant=$VARIANT title_screen=true world_joined=true" mlf.log
             if echo "$FIXES" | grep -q biome_threadlocal; then
-              grep -qE "MEMORYLEAKFIX_BENCHMARK: baseline=true variant=$VARIANT biome_threadlocal=LEAK biomes=[0-9]+ distinct_caches=[0-9]+" mlf.log
+              grep -qE "MEMORYLEAKFIX_BENCHMARK: baseline=true variant=$VARIANT biome_threadlocal=LEAK biomes=[1-9][0-9]* distinct_caches=([2-9]|[1-9][0-9]+)" mlf.log
             fi
             grep -qE "MEMORYLEAKFIX_BENCHMARK: baseline=true variant=$VARIANT crosshair_clear=LEAK clears=0 stale_seen_frames=[1-9][0-9]*" mlf.log
             if grep -q 'MEMORYLEAKFIX_TEST_RESULT: PASS' mlf.log; then
@@ -214,7 +231,7 @@ jobs:
           grep -q "MEMORYLEAKFIX_VERIFY: world_joined=true variant=$VARIANT" mlf.log
           grep -q "MEMORYLEAKFIX_VERIFY: summary variant=$VARIANT title_screen=true world_joined=true" mlf.log
           if echo "$FIXES" | grep -q biome_threadlocal; then
-            grep -qE "MEMORYLEAKFIX_VERIFY: fix biome_threadlocal=PASS biomes=[0-9]+ distinct_caches=1( |$)" mlf.log
+            grep -qE "MEMORYLEAKFIX_VERIFY: fix biome_threadlocal=PASS biomes=([2-9]|[1-9][0-9]+) distinct_caches=1( |$)" mlf.log
           fi
           if echo "$FIXES" | grep -q crosshair_clear; then
             grep -qE "MEMORYLEAKFIX_VERIFY: fix crosshair_clear=PASS clears=[1-9][0-9]* stale_clears=[1-9][0-9]*" mlf.log

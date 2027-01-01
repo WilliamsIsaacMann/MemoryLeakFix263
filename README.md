@@ -41,7 +41,7 @@ Removed claims (vanilla already fixes these or the old targets were dead):
 
 ![Before and after — measured in-game](.github/assets/mlf_before_after.png)
 
-All numbers are copied from GitHub Actions artifacts for the final green run
+All numbers are copied from GitHub Actions artifacts for the verified run
 [`53116890923`](https://github.com/WilliamsIsaacMann/MemoryLeakFix263/actions/runs/53116890923)
 (19/19 positive launcher legs, 3 negative controls, 2 baseline legs) — none are
 synthetic. "Before" is the same 1.0.1 jar with `-Dmemoryleakfix.baseline=true`

@@ -78,10 +78,11 @@ public final class MemoryLeakFixVerifier {
         boolean crosshairPass = clears > 0 && staleClears > 0;
 
         if (baseline) {
+            boolean crosshairLeak = staleFrames > 0;
             emit("MEMORYLEAKFIX_BENCHMARK: baseline=true variant=" + MemoryLeakFixShared.VARIANT
                     + " title_screen=" + titleSeen + " world_joined=" + worldLogged);
             emit("MEMORYLEAKFIX_BENCHMARK: baseline=true variant=" + MemoryLeakFixShared.VARIANT
-                    + " crosshair_clear=" + (crosshairPass ? "NOT_REPRODUCED" : "LEAK")
+                    + " crosshair_clear=" + (crosshairLeak ? "LEAK" : "NOT_REPRODUCED")
                     + " clears=" + clears + " stale_seen_frames=" + staleFrames);
             return;
         }
