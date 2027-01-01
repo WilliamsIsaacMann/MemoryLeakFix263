@@ -20,6 +20,7 @@ neoForge {
 configurations { runtimeClasspath.extendsFrom localRuntime }
 
 dependencies {
+    compileOnly "org.spongepowered:mixin:0.8.7"
     testImplementation "org.junit.jupiter:junit-jupiter:5.10.3"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.10.3"
 }
@@ -35,4 +36,10 @@ tasks.withType(ProcessResources).configureEach {
     ]
     inputs.properties replaceProperties
     filesMatching(['META-INF/neoforge.mods.toml']) { expand replaceProperties }
+}
+
+tasks.named('jar') {
+    manifest {
+        attributes 'MixinConfigs': 'memoryleakfix.mixins.json'
+    }
 }

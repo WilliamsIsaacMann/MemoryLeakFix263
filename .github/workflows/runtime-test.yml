@@ -14,29 +14,37 @@ jobs:
       max-parallel: 8
       matrix:
         include:
-          - { variant: 1.20.1-fabric,    mc: '1.20.1',  loader: fabric,   mrt: fabric,   java: '21', gradle: '9.5.1',  api: 0.92.2,   mode: vanilla,   control: positive }
-          - { variant: 1.20.1-forge,     mc: '1.20.1',  loader: forge,    mrt: forge,    java: '17', gradle: '8.14.5', api: none,      mode: ported,    control: positive }
-          - { variant: 1.21.1-fabric,    mc: '1.21.1',  loader: fabric,   mrt: fabric,   java: '21', gradle: '9.5.0',  api: 0.107.0,  mode: vanilla,   control: positive }
-          - { variant: 1.21.1-forge,     mc: '1.21.1',  loader: forge,    mrt: forge,    java: '21', gradle: '8.14.5', api: none,      mode: vanilla,   control: positive }
-          - { variant: 1.21.1-neoforge,  mc: '1.21.1',  loader: neoforge, mrt: neoforge, java: '21', gradle: '9.2.1',  api: none,      mode: vanilla,   control: positive }
-          - { variant: 1.21.4-fabric,    mc: '1.21.4',  loader: fabric,   mrt: fabric,   java: '21', gradle: '9.5.0',  api: 0.119.4,  mode: vanilla,   control: positive }
-          - { variant: 1.21.4-neoforge,  mc: '1.21.4',  loader: neoforge, mrt: neoforge, java: '21', gradle: '9.2.1',  api: none,      mode: vanilla,   control: positive }
-          - { variant: 1.21.8-fabric,    mc: '1.21.8',  loader: fabric,   mrt: fabric,   java: '21', gradle: '9.5.0',  api: 0.134.0,  mode: vanilla,   control: positive }
-          - { variant: 1.21.8-neoforge,  mc: '1.21.8',  loader: neoforge, mrt: neoforge, java: '21', gradle: '9.2.1',  api: none,      mode: vanilla,   control: positive }
-          - { variant: 1.21.11-fabric,   mc: '1.21.11', loader: fabric,   mrt: fabric,   java: '21', gradle: '9.5.0',  api: 0.141.4,  mode: vanilla,   control: positive }
-          - { variant: 1.21.11-neoforge, mc: '1.21.11', loader: neoforge, mrt: neoforge, java: '21', gradle: '9.2.1',  api: none,      mode: vanilla,   control: positive }
-          - { variant: 26.3-fabric,      mc: '26.3',    loader: fabric,   mrt: fabric,   java: '25', gradle: '9.8.2',  api: 0.165.0,  mode: vanilla,   control: positive }
-          - { variant: 26.3-forge,       mc: '26.3',    loader: forge,    mrt: forge,    java: '25', gradle: '9.7.1',  api: none,      mode: vanilla,   control: positive }
-          - { variant: 26.3-neoforge,    mc: '26.3',    loader: neoforge, mrt: neoforge, java: '25', gradle: '9.2.1',  api: none,      mode: vanilla,   control: positive }
-          - { variant: 26.4-fabric,      mc: '26.4',    loader: fabric,   mrt: fabric,   java: '25', gradle: '9.9.0',  api: 0.169.3,   mode: vanilla,   control: positive }
-          - { variant: 26.4-forge,       mc: '26.4',    loader: forge,    mrt: forge,    java: '25', gradle: '9.7.1',  api: none,      mode: vanilla,   control: positive }
-          - { variant: 26.4-neoforge,    mc: '26.4',    loader: neoforge, mrt: neoforge, java: '25', gradle: '9.2.1',  api: none,      mode: vanilla,   control: positive }
-          - { variant: 1.12.2-forge,     mc: '1.12.2',  loader: forge,    mrt: server,   java: '8',  gradle: '4.10.3', api: none,      mode: vanilla,   control: positive }
-          - { variant: 1.8.9-forge,      mc: '1.8.9',   loader: forge,    mrt: server,   java: '8',  gradle: '2.7',    api: none,      mode: vanilla,   control: positive }
-          # Negative controls: vanilla launch without the mod must NOT emit the marker.
-          - { variant: 1.20.1-forge,     mc: '1.20.1',  loader: forge,    mrt: forge,    java: '17', gradle: '8.14.5', api: none,      mode: none,      control: negative }
-          - { variant: 1.21.4-neoforge,  mc: '1.21.4',  loader: neoforge, mrt: neoforge, java: '21', gradle: '9.2.1',  api: none,      mode: none,      control: negative }
-          - { variant: 26.3-fabric,      mc: '26.3',    loader: fabric,   mrt: fabric,   java: '25', gradle: '9.8.2',  api: 0.165.0,  mode: none,      control: negative }
+          # Positive legs: real headless client launch -> title screen -> singleplayer
+          # world creation/join -> in-game fix verification -> clean exit.
+          - { variant: 1.20.1-fabric,    mc: '1.20.1',  loader: fabric,   mrt: fabric,   java: '21', gradle: '9.5.1',  api: 0.92.2,   control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
+          - { variant: 1.20.1-forge,     mc: '1.20.1',  loader: forge,    mrt: forge,    java: '17', gradle: '8.14.5', api: none,     control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
+          - { variant: 1.21.1-fabric,    mc: '1.21.1',  loader: fabric,   mrt: fabric,   java: '21', gradle: '9.5.0',  api: 0.107.0,  control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
+          - { variant: 1.21.1-forge,     mc: '1.21.1',  loader: forge,    mrt: forge,    java: '21', gradle: '8.14.5', api: none,     control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
+          - { variant: 1.21.1-neoforge,  mc: '1.21.1',  loader: neoforge, mrt: neoforge, java: '21', gradle: '9.2.1',  api: none,     control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
+          - { variant: 1.21.4-fabric,    mc: '1.21.4',  loader: fabric,   mrt: fabric,   java: '21', gradle: '9.5.0',  api: 0.119.4,  control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
+          - { variant: 1.21.4-neoforge,  mc: '1.21.4',  loader: neoforge, mrt: neoforge, java: '21', gradle: '9.2.1',  api: none,     control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
+          - { variant: 1.21.8-fabric,    mc: '1.21.8',  loader: fabric,   mrt: fabric,   java: '21', gradle: '9.5.0',  api: 0.134.0,  control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
+          - { variant: 1.21.8-neoforge,  mc: '1.21.8',  loader: neoforge, mrt: neoforge, java: '21', gradle: '9.2.1',  api: none,     control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
+          - { variant: 1.21.11-fabric,   mc: '1.21.11', loader: fabric,   mrt: fabric,   java: '21', gradle: '9.5.0',  api: 0.141.4,  control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
+          - { variant: 1.21.11-neoforge, mc: '1.21.11', loader: neoforge, mrt: neoforge, java: '21', gradle: '9.2.1',  api: none,     control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
+          - { variant: 26.3-fabric,      mc: '26.3',    loader: fabric,   mrt: fabric,   java: '25', gradle: '9.8.2',  api: 0.165.0,  control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
+          - { variant: 26.3-forge,       mc: '26.3',    loader: forge,    mrt: forge,    java: '25', gradle: '9.7.1',  api: none,     control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
+          - { variant: 26.3-neoforge,    mc: '26.3',    loader: neoforge, mrt: neoforge, java: '25', gradle: '9.2.1',  api: none,     control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
+          # 26.4 has no mc-runtime-test-mod release yet: stage the 26.3 driver jar (API-identical)
+          # and let the action launch the game without downloading a 26.4 test mod.
+          - { variant: 26.4-fabric,      mc: '26.4',    loader: fabric,   mrt: none,     java: '25', gradle: '9.9.0',  api: 0.169.3,  control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
+          - { variant: 26.4-forge,       mc: '26.4',    loader: forge,    mrt: none,     java: '25', gradle: '9.7.1',  api: none,     control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
+          - { variant: 26.4-neoforge,    mc: '26.4',    loader: neoforge, mrt: none,     java: '25', gradle: '9.2.1',  api: none,     control: positive, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true' }
+          - { variant: 1.12.2-forge,     mc: '1.12.2',  loader: forge,    mrt: forge,    java: '8',  gradle: '4.10.3', api: none,     control: positive, fixes: 'crosshair_clear', jvm: '-Dmemoryleakfix.verify=true' }
+          - { variant: 1.8.9-forge,      mc: '1.8.9',   loader: forge,    mrt: forge,    java: '8',  gradle: '2.7',    api: none,     control: positive, fixes: 'crosshair_clear', jvm: '-Dmemoryleakfix.verify=true' }
+          # Negative controls: vanilla launch without the mod must NOT emit any mod marker.
+          - { variant: 1.20.1-forge,     mc: '1.20.1',  loader: forge,    mrt: forge,    java: '17', gradle: '8.14.5', api: none,     control: negative, fixes: '', jvm: '-DMcRuntimeGameTest=false' }
+          - { variant: 1.21.4-neoforge,  mc: '1.21.4',  loader: neoforge, mrt: neoforge, java: '21', gradle: '9.2.1',  api: none,     control: negative, fixes: '', jvm: '-DMcRuntimeGameTest=false' }
+          - { variant: 26.3-fabric,      mc: '26.3',    loader: fabric,   mrt: fabric,   java: '25', gradle: '9.8.2',  api: 0.165.0,  control: negative, fixes: '', jvm: '-DMcRuntimeGameTest=false' }
+          # Baseline benchmark legs: same mod jar with the fixes bypassed (vanilla behaviour)
+          # reproducing the leaks for the before/after evidence image.
+          - { variant: 1.20.1-forge,     mc: '1.20.1',  loader: forge,    mrt: forge,    java: '17', gradle: '8.14.5', api: none,     control: baseline, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true -Dmemoryleakfix.baseline=true' }
+          - { variant: 26.3-forge,       mc: '26.3',    loader: forge,    mrt: forge,    java: '25', gradle: '9.7.1',  api: none,     control: baseline, fixes: 'biome_threadlocal,crosshair_clear', jvm: '-DMcRuntimeGameTest=false -Dmemoryleakfix.verify=true -Dmemoryleakfix.baseline=true' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -82,19 +90,21 @@ jobs:
       - name: Build ${{ matrix.variant }}
         working-directory: ${{ matrix.variant }}
         run: ./gradlew clean build --no-daemon --stacktrace
-      - name: Stage mod jar (positive legs only)
-        if: matrix.control == 'positive'
+      - name: Stage mod jar and launcher test driver
+        if: matrix.control != 'negative'
         run: |
           mkdir -p run/mods
-          cp "${{ matrix.variant }}"/build/libs/memoryleakfix-${{ matrix.variant }}-1.0.0.jar run/mods/
+          cp "${{ matrix.variant }}"/build/libs/memoryleakfix-${{ matrix.variant }}-1.0.1.jar run/mods/
+          if [ "${{ matrix.mc }}" = "26.4" ]; then
+            curl -fsSL -o "run/mods/mc-runtime-test-26.3-${{ matrix.loader }}-latest.jar" \
+              "https://github.com/headlesshq/mc-runtime-test-mod/releases/download/26.3-latest/mc-runtime-test-26.3-${{ matrix.loader }}-latest.jar"
+          fi
           ls -la run/mods
       - name: Refresh apt index for mc-runtime-test GL packages
-        if: matrix.mrt != 'server'
+        if: matrix.mrt != 'none'
         run: sudo apt-get update
       - name: Launch Minecraft ${{ matrix.mc }} (${{ matrix.loader }})
-        if: matrix.mrt != 'server'
-        continue-on-error: ${{ matrix.mc == '26.4' }}
-        uses: headlesshq/mc-runtime-test@5.0.0
+        uses: headlesshq/mc-runtime-test@5.1.0
         with:
           mc: ${{ matrix.mc }}
           modloader: ${{ matrix.loader }}
@@ -102,72 +112,85 @@ jobs:
           xvfb: "true"
           java: ${{ matrix.java }}
           fabric-api: ${{ matrix.api }}
-          headlessmc-command: '--jvm "-DMcRuntimeGameTest=false"'
-      - name: Boot Forge legacy server with the mod
-        if: matrix.variant == '1.12.2-forge' || matrix.variant == '1.8.9-forge'
+          headlessmc-command: '--jvm "${{ matrix.jvm }}"'
+      - name: Assert launcher and behavior results
         shell: bash
         env:
-          FORGE_FULL: ${{ matrix.variant == '1.12.2-forge' && '1.12.2-14.23.5.2847' || '1.8.9-11.15.1.2318-1.8.9' }}
+          VARIANT: ${{ matrix.variant }}
+          CONTROL: ${{ matrix.control }}
+          FIXES: ${{ matrix.fixes }}
         run: |
           set -euo pipefail
-          mkdir -p server && cd server
-          curl -fsSLO "https://maven.minecraftforge.net/net/minecraftforge/forge/${FORGE_FULL}/forge-${FORGE_FULL}-installer.jar"
-          java -jar "forge-${FORGE_FULL}-installer.jar" --installServer > install.log 2>&1 || { cat install.log; exit 1; }
-          echo "eula=true" > eula.txt
-          echo "online-mode=false" > server.properties
-          mkdir -p mods
-          cp ../run/mods/*.jar mods/
-          SRV_JAR=$(find . -maxdepth 1 -name 'forge-*.jar' ! -name '*installer*' -print -quit)
-          test -n "$SRV_JAR" || { echo "FAIL: no Forge server jar"; exit 1; }
-          java -jar "$SRV_JAR" nogui > server.log 2>&1 &
-          echo $! > server.pid
-          cd ..
-          for i in $(seq 1 90); do
-            grep -q 'Done (' server/server.log 2>/dev/null && break
-            sleep 2
-          done
-          kill "$(cat server/server.pid)" 2>/dev/null || true
-          cp server/mlf-result.txt mlf-result.txt 2>/dev/null || true
-          echo "=== marker lines ==="; grep 'MEMORYLEAKFIX_TEST_RESULT' server/server.log | tail -3 || true
-          test -f mlf-result.txt
-
-      - name: Assert behavior marker
-        shell: bash
-        run: |
-          LOG=$(find . -name latest.log -print 2>/dev/null | head -1)
-          if [ -n "$LOG" ]; then cat "$LOG" >> mlf.log; fi
-          RESULT=$(find . -name mlf-result.txt -print 2>/dev/null | head -1)
-          if [ -n "$RESULT" ]; then cat "$RESULT" >> mlf.log; fi
-          echo "=== behavior marker ==="
-          grep 'MEMORYLEAKFIX_TEST_RESULT:' mlf.log || true
+          : > mlf.log
+          while IFS= read -r f; do
+            echo "=== $f ===" >> mlf.log
+            cat "$f" >> mlf.log
+            echo >> mlf.log
+          done < <(find . -type f \( -name latest.log -o -name mlf-result.txt \) | sort)
+          echo "=== behavior markers ==="
+          grep -E 'MEMORYLEAKFIX_|Successfully finished\.|Test successful!' mlf.log | tail -60 || true
           if grep -qi 'Mixin apply failed' mlf.log; then
             echo "FAIL: a mixin failed to apply in game"
-            grep -i 'Mixin apply failed' mlf.log | head -5
+            grep -i 'Mixin apply failed' mlf.log | head -10
             exit 1
           fi
-          if [ "${{ matrix.control }}" != "negative" ] && ! grep -q 'MEMORYLEAKFIX_TEST_RESULT:' mlf.log; then
-            if [ "${{ matrix.mc }}" = "26.4" ]; then
-              echo "NOTE: mc-runtime-test has no 26.4 assets yet; launcher leg is provisional for this cell."
-              exit 0
-            fi
-            echo "FAIL: no behavior marker"
+          if grep -qi 'Crash report saved' mlf.log; then
+            echo "FAIL: the game wrote a crash report"
+            grep -i 'Crash report saved' mlf.log | head -5
             exit 1
           fi
-          if [ "${{ matrix.control }}" = "negative" ]; then
-            if grep -q 'MEMORYLEAKFIX_TEST_RESULT:' mlf.log; then
-              echo "FAIL: marker present in negative control"
+          if ! grep -qE 'Successfully finished\.|Test successful!' mlf.log; then
+            echo "FAIL: launcher test never completed the singleplayer world run"
+            exit 1
+          fi
+          if [ "$CONTROL" = "negative" ]; then
+            if grep -q 'MEMORYLEAKFIX_' mlf.log; then
+              echo "FAIL: mod marker present in negative control"
+              grep 'MEMORYLEAKFIX_' mlf.log | head -10
               exit 1
             fi
-            echo "PASS: no marker without the mod"
-          else
-            grep -q "MEMORYLEAKFIX_TEST_RESULT: PASS product=true mode=${{ matrix.mode }} variant=${{ matrix.variant }}" mlf.log
+            echo "PASS: negative control created/joined a world and emitted no mod markers"
+            exit 0
           fi
+          if [ "$CONTROL" = "baseline" ]; then
+            grep -q "MEMORYLEAKFIX_BENCHMARK: baseline=true variant=$VARIANT title_screen=true" mlf.log
+            grep -q "MEMORYLEAKFIX_BENCHMARK: baseline=true variant=$VARIANT world_joined=true" mlf.log
+            grep -q "MEMORYLEAKFIX_BENCHMARK: baseline=true variant=$VARIANT title_screen=true world_joined=true" mlf.log
+            if echo "$FIXES" | grep -q biome_threadlocal; then
+              grep -qE "MEMORYLEAKFIX_BENCHMARK: baseline=true variant=$VARIANT biome_threadlocal=LEAK biomes=[0-9]+ distinct_caches=[0-9]+" mlf.log
+            fi
+            grep -qE "MEMORYLEAKFIX_BENCHMARK: baseline=true variant=$VARIANT crosshair_clear=LEAK clears=0 stale_seen_frames=[1-9][0-9]*" mlf.log
+            if grep -q 'MEMORYLEAKFIX_TEST_RESULT: PASS' mlf.log; then
+              echo "FAIL: baseline run emitted a PASS marker"
+              exit 1
+            fi
+            echo "PASS: baseline reproduced the leaks for $VARIANT"
+            exit 0
+          fi
+          # Positive leg: verify title screen, world join, and every applicable fix.
+          if grep -q 'MEMORYLEAKFIX_TEST_RESULT: FAIL' mlf.log || grep -q '=FAIL' mlf.log; then
+            echo "FAIL: an in-game fix verification failed"
+            grep -E '=FAIL|VERIFY_ERROR' mlf.log | head -10
+            exit 1
+          fi
+          grep -q "MEMORYLEAKFIX_VERIFY: title_screen=true variant=$VARIANT" mlf.log
+          grep -q "MEMORYLEAKFIX_VERIFY: world_joined=true variant=$VARIANT" mlf.log
+          grep -q "MEMORYLEAKFIX_VERIFY: summary variant=$VARIANT title_screen=true world_joined=true" mlf.log
+          if echo "$FIXES" | grep -q biome_threadlocal; then
+            grep -qE "MEMORYLEAKFIX_VERIFY: fix biome_threadlocal=PASS biomes=[0-9]+ distinct_caches=1( |$)" mlf.log
+          fi
+          if echo "$FIXES" | grep -q crosshair_clear; then
+            grep -qE "MEMORYLEAKFIX_VERIFY: fix crosshair_clear=PASS clears=[1-9][0-9]* stale_clears=[1-9][0-9]*" mlf.log
+          fi
+          grep -q "MEMORYLEAKFIX_TEST_RESULT: PASS product=true mode=ported variant=$VARIANT fixes=$FIXES" mlf.log
+          echo "PASS: $VARIANT launcher + in-game fix verification succeeded"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: runtime-${{ matrix.variant }}-${{ matrix.control }}
           path: |
             mlf.log
+            mlf-result.txt
             run/logs/
             .minecraft/logs/
             **/latest.log

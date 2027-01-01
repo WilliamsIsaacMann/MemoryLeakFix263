@@ -7,7 +7,6 @@
     "BiomeThreadLocalMixin"
   ],
   "client": [
-    "TextureUtilFreeBufferMixin",
     "MinecraftTargetClearMixin"
   ],
   "injectors": {

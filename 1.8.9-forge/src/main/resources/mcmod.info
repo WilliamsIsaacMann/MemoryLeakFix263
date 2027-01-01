@@ -1,7 +1,7 @@
 [{
   "modid": "memoryleakfix263",
   "name": "Memory Leak Fix",
-  "description": "Fixes multiple memory leaks. Unofficial modern port of Memory Leak Fix by FX (PR0CESS).",
+  "description": "Clears stale crosshair target references every frame (client-side memory leak fix). Unofficial port of Memory Leak Fix by FX (PR0CESS).",
   "version": "${version}",
   "mcversion": "${mcversion}",
   "url": "https://github.com/WilliamsIsaacMann/MemoryLeakFix263",

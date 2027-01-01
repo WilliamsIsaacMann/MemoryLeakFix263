@@ -4,7 +4,7 @@
   "description": "${mod_description}",
   "version": "${version}",
   "mcversion": "${mcversion}",
-  "url": "https://github.com/FrameFlags/MemoryLeakFix263",
+  "url": "https://github.com/WilliamsIsaacMann/MemoryLeakFix263",
   "updateUrl": "",
   "authorList": ["Itamio"],
   "credits": "Unofficial modern port by Itamio. Original Memory Leak Fix by FX (PR0CESS). Licensed ${mod_license}.",
